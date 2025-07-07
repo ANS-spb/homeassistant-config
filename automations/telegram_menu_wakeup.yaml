@@ -12,11 +12,13 @@
         data: /wakeup
   action:
     - service: telegram_bot.answer_callback_query
-      data_template:
+      data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         callback_query_id: "{{ trigger.event.data.id }}"
         message: Будильник
     - service: telegram_bot.edit_message
-      data_template:
+      data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         message_id: last
         chat_id: "{{ trigger.event.data.chat_id }}"
         message: &msg |-
@@ -77,7 +79,8 @@
               data:
                 option: 'Метро'
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Изменено
         - conditions:
@@ -91,7 +94,8 @@
               data:
                 option: 'Машина'
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Изменено
         - conditions:
@@ -105,7 +109,8 @@
               data:
                 option: 'Сидим дома'
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Изменено
         - conditions:
@@ -117,11 +122,13 @@
               target:
                 entity_id: input_boolean.wakeup_enabled
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Изменено
     - service: telegram_bot.edit_message
       data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         message_id: "{{ trigger.event.data.message.message_id }}"
         chat_id: "{{ trigger.event.data.chat_id }}"
         callback_query_id: "{{ trigger.event.data.id }}"

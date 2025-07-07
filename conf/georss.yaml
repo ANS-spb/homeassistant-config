@@ -55,6 +55,7 @@ automation:
     action:
       service: telegram_bot.send_message
       data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         parse_mode: markdown
         message:  >
           {% set alert_sensors = [

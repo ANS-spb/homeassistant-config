@@ -18,11 +18,13 @@
               value_template: '{{ trigger.event.data.command == "/lights" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Что Вы хотите сделать со светом?
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: last
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 message: &msg |
@@ -45,13 +47,15 @@
               value_template: '{{ trigger.event.data.command == "/lighton" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: "Включаю обычный свет :)"
             - service: script.1599944056170
               data: {}
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -62,7 +66,8 @@
               value_template: '{{ trigger.event.data.command == "/lobby_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Переключаю свет в прихожей.
             - service: light.toggle
@@ -72,6 +77,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -82,7 +88,8 @@
               value_template: '{{ trigger.event.data.command == "/kitchen_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: '{% if is_state("light.kukhnia_hue", "off")%}{{"Включаю свет на кухне."}}{%else %}{{"Выключаю свет на кухне."}}{% endif %}'
             - service: light.toggle
@@ -92,6 +99,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -102,7 +110,8 @@
               value_template: '{{ trigger.event.data.command == "/torsher_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: '{% if is_state("light.torsher_2", "off")%}{{"Включаю торшер в спальне."}}{%else %}{{"Выключаю торшер в спальне."}}{% endif %}'
             - service: light.toggle
@@ -112,6 +121,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -122,7 +132,8 @@
               value_template: '{{ trigger.event.data.command == "/torsherchik_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: '{% if is_state("light.torsherchik", "off")%}{{"Включаю настольную лампу."}}{%else %}{{"Выключаю настольную лампу."}}{% endif %}'
             - service: light.toggle
@@ -132,6 +143,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -142,7 +154,8 @@
               value_template: '{{ trigger.event.data.command == "/living_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: '{% if is_state("light.living_room", "off")%}{{"Включаю лампу в спальне."}}{%else %}{{"Выключаю лампу в спальне."}}{% endif %}'
             - service: light.toggle
@@ -152,6 +165,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -162,7 +176,8 @@
               value_template: '{{ trigger.event.data.command == "/liustra_toggle" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: '{% if is_state("light.liustra", "off")%}{{"Включаю люстру в спальне."}}{%else %}{{"Выключаю люстру в спальне."}}{% endif %}'
             - service: light.toggle
@@ -172,6 +187,7 @@
                 milliseconds: 500
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"
@@ -182,7 +198,8 @@
               value_template: '{{ trigger.event.data.command == "/lightoff" }}'
           sequence:
             - service: telegram_bot.answer_callback_query
-              data_template:
+              data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 callback_query_id: "{{ trigger.event.data.id }}"
                 message: Выключаю весь свет!
             - service: script.1644819849093
@@ -191,6 +208,7 @@
                 milliseconds: 2000
             - service: telegram_bot.edit_message
               data:
+                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
                 message_id: "{{ trigger.event.data.message.message_id }}"
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 callback_query_id: "{{ trigger.event.data.id }}"

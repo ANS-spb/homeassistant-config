@@ -27,6 +27,7 @@ automation:
     action:
       - service: telegram_bot.send_message
         data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           target: !secret telegram_bot_allowed_chat_id1
           message: "_Опарыш_ начал уборку."
           inline_keyboard:
@@ -45,11 +46,13 @@ automation:
       - service: vacuum.pause
         entity_id: vacuum.roborock_s6_pure
       - service: telegram_bot.answer_callback_query
-        data_template:
+        data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           callback_query_id: "{{ trigger.event.data.id }}"
           message: "Команда отправлена"
       - service: telegram_bot.edit_message
         data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           message_id: "{{ trigger.event.data.message.message_id }}"
           chat_id: "{{ trigger.event.data.chat_id }}"
           message: |
@@ -74,11 +77,13 @@ automation:
       - service: vacuum.return_to_base
         entity_id: vacuum.roborock_s6_pure
       - service: telegram_bot.answer_callback_query
-        data_template:
+        data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           callback_query_id: "{{ trigger.event.data.id }}"
           message: "Команда отправлена"
       - service: telegram_bot.edit_message
         data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           message_id: "{{ trigger.event.data.message.message_id }}"
           chat_id: "{{ trigger.event.data.chat_id }}"
           message: |
@@ -117,6 +122,7 @@ automation:
           entity_id: camera.roborock_s6_pure_map
       - service: telegram_bot.send_photo
         data:
+          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
           file: /media/vacuum.jpg
 
   - alias: "Vacuum - Оповещение о забытом пылесосе [notify]"

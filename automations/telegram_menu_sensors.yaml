@@ -14,13 +14,15 @@
 
   action:
     - service: telegram_bot.answer_callback_query
-      data_template:
+      data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         callback_query_id: "{{ trigger.event.data.id }}"
         message: Запрос статуса датчиков
     - service: script.dynamic_update_all_light_group
       data: {}
     - service: telegram_bot.edit_message
-      data_template:
+      data:
+        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
         message_id: last
         chat_id: "{{ trigger.event.data.chat_id }}"
         message: |-

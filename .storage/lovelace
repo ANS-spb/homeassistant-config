@@ -2193,15 +2193,33 @@
               ]
             },
             {
-              "type": "vertical-stack",
+              "type": "horizontal-stack",
               "cards": [
                 {
-                  "type": "entity",
-                  "entity": "sensor.ves_sashi"
+                  "type": "custom:mini-graph-card",
+                  "name": "Саша на весах",
+                  "entities": [
+                    "sensor.ves_sashi"
+                  ],
+                  "show": {
+                    "fill": "fade"
+                  },
+                  "animate": true,
+                  "hours_to_show": 730,
+                  "points_per_hour": 0.1
                 },
                 {
-                  "type": "entity",
-                  "entity": "sensor.ves_nasti"
+                  "type": "custom:mini-graph-card",
+                  "name": "Настя на весах",
+                  "entities": [
+                    "sensor.ves_nasti"
+                  ],
+                  "show": {
+                    "fill": "fade"
+                  },
+                  "animate": true,
+                  "hours_to_show": 730,
+                  "points_per_hour": 0.1
                 }
               ]
             },
