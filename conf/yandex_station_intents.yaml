@@ -81,3 +81,11 @@ yandex_station_intents:
       extra_phrases:
         - Мне моргает
         - Мне мерцает
+
+    Лиса в норе:
+      extra_phrases:
+        - Режим лиса в норе
+
+    Лиса в офис:
+      extra_phrases:
+        - Лисе рано вставать

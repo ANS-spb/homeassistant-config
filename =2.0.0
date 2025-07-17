@@ -1,6 +1,0 @@
-Looking in indexes: https://pypi.org/simple, https://wheels.home-assistant.io/musllinux-index/
-Collecting janus
-  Downloading janus-2.0.0-py3-none-any.whl.metadata (5.3 kB)
-Downloading janus-2.0.0-py3-none-any.whl (12 kB)
-Installing collected packages: janus
-Successfully installed janus-2.0.0

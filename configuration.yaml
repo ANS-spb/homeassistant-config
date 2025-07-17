@@ -44,24 +44,24 @@ logger:
     #homeassistant.components.zha: debug
     #zigpy: debug
 
-influxdb:
-  host: localhost
-  port: 8086
-  database: homeassistant
-  username: homeassistant
-  password: homeassistant
-  max_retries: 3
-  default_measurement: state
-  tags_attributes:
-    - device_class
-  include:
-    entities: !include influxdb-whitelist.yaml
-    entity_globs:
-      - sensor.*_humidity
-      - sensor.*_temperature
-      - sensor.*_illuminance_lux
-      - sensor.*radiacode*
-      - sensor.*_pressure
+#influxdb:
+#  host: localhost
+#  port: 8086
+#  database: homeassistant
+#  username: homeassistant
+#  password: homeassistant
+#  max_retries: 3
+#  default_measurement: state
+#  tags_attributes:
+#    - device_class
+#  include:
+#    entities: !include influxdb-whitelist.yaml
+#    entity_globs:
+#      - sensor.*_humidity
+#      - sensor.*_temperature
+#      - sensor.*_illuminance_lux
+#      - sensor.*radiacode*
+#      - sensor.*_pressure
 
 input_boolean:
   manual_light_off:

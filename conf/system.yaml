@@ -7,22 +7,22 @@ sensor:
   # Time and date
   - platform: time_date
 
-  # InfluxDB size
-  - platform: influxdb
-    host: localhost
-    port: 8086
-    username: homeassistant
-    password: homeassistant
-    database: homeassistant
-    queries:
-      - name: InfluxDB Size
-        unit_of_measurement: MB
-        value_template: "{{ (value | float(0) / 1024 /1024) | round(0, 'common') }}"
-        group_function: sum
-        measurement: '"monitor"."shard"'
-        database: _internal
-        where: 'time > now() - 1m AND "database"=''homeassistant'''
-        field: diskBytes
+#  # InfluxDB size
+#  - platform: influxdb
+#    host: localhost
+#    port: 8086
+#    username: homeassistant
+#    password: homeassistant
+#    database: homeassistant
+#    queries:
+#      - name: InfluxDB Size
+#        unit_of_measurement: MB
+#        value_template: "{{ (value | float(0) / 1024 /1024) | round(0, 'common') }}"
+#        group_function: sum
+#        measurement: '"monitor"."shard"'
+#        database: _internal
+#        where: 'time > now() - 1m AND "database"=''homeassistant'''
+#        field: diskBytes
 
 command_line:
 
