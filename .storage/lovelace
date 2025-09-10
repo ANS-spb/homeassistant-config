@@ -1068,7 +1068,7 @@
               "line_width": 2,
               "entities": [
                 {
-                  "entity": "weather.yandex_weather",
+                  "entity": "weather.yandex_pogoda",
                   "attribute": "temperature",
                   "unit": "℃",
                   "name": "Текущая Yandex"
@@ -2029,6 +2029,22 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "switch.ventiliatsiia"
+                    },
+                    {
+                      "entity": "timer.vremia_ventiliatora"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2367,22 +2383,9 @@
                         "graph": "bar"
                       },
                       "animate": true
-                    },
-                    {
-                      "type": "custom:mini-graph-card",
-                      "name": "InfluxDB Size",
-                      "entities": [
-                        "sensor.influxdb_size"
-                      ],
-                      "hours_to_show": 96,
-                      "points_per_hour": 0.25,
-                      "show": {
-                        "graph": "bar"
-                      },
-                      "animate": true
                     }
                   ],
-                  "columns": 2
+                  "columns": 1
                 },
                 {
                   "type": "entities",

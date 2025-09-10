@@ -85,7 +85,9 @@ yandex_station_intents:
     Лиса в норе:
       extra_phrases:
         - Режим лиса в норе
+      say_phrase: Включаю режим лиса в норе
 
     Лиса в офис:
       extra_phrases:
         - Лисе рано вставать
+      say_phrase: Выключаю режим лиса в норе
