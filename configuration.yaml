@@ -20,7 +20,7 @@ automation manual: !include_dir_merge_list automations/
 script: !include scripts.yaml
 scene: !include scenes.yaml
 sensor: !include_dir_merge_list sensors
-binary_sensor: !include_dir_merge_list binary-sensors
+#binary_sensor: !include_dir_merge_list binary-sensors
 template: !include_dir_merge_list template
 
 homeassistant:
@@ -34,7 +34,7 @@ morph_numbers:
 #start_time:
 powercalc:
 python_script:
-battery_notes:
+#battery_notes:
 
 yeelight: !include yeelight.yaml
 

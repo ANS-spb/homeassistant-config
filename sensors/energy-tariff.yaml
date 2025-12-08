@@ -2,13 +2,10 @@
 #      Тарифы на электроэнергию       #
 #######################################
 
-- platform: template
-  sensors:   
-    current_price:
-        friendly_name: "Текущий тариф на э/э"
-        unit_of_measurement: "RUB/kWh"
-        value_template: >-
-            {% if now().hour >= 7
-                and now().hour < 23 %} 4.28
-            {% else %} 2.36
-            {% endif %}
+template:
+- sensor:
+  - default_entity_id: sensor.current_price
+    name: Текущий тариф на э/э
+    unit_of_measurement: RUB/kWh
+    state: "{% if now().hour >= 7\n    and now().hour < 23 %} 4.28\n{% else %} 2.36
+      {% endif %}"

@@ -915,6 +915,9 @@
                     },
                     {
                       "entity": "switch.adaptive_lighting_sleep_mode_room"
+                    },
+                    {
+                      "entity": "switch.voniuchka_tualet"
                     }
                   ]
                 }
@@ -1068,10 +1071,10 @@
               "line_width": 2,
               "entities": [
                 {
-                  "entity": "weather.yandex_pogoda",
+                  "entity": "weather.home_assistant",
                   "attribute": "temperature",
                   "unit": "℃",
-                  "name": "Текущая Yandex"
+                  "name": "Текущая из сети"
                 },
                 {
                   "entity": "sensor.ulitsa_temperature",
@@ -1080,10 +1083,6 @@
                 {
                   "entity": "sensor.lodzhiia_temperature",
                   "name": "Лоджия"
-                },
-                {
-                  "entity": "sensor.outside_temperature_min_value",
-                  "name": "Мин. за 24 часа"
                 },
                 {
                   "entity": "sensor.pressure_average",
@@ -2075,14 +2074,6 @@
                   "content": "**Состояние**"
                 },
                 {
-                  "type": "entities",
-                  "entities": [
-                    {
-                      "entity": "sensor.start_time"
-                    }
-                  ]
-                },
-                {
                   "type": "grid",
                   "cards": [
                     {
@@ -2240,15 +2231,6 @@
               ]
             },
             {
-              "type": "logbook",
-              "entities": [
-                "automation.zvonok_v_domofon",
-                "sensor.zintercom_state",
-                "automation.zvonok_v_dver",
-                "select.zintercom_mode"
-              ]
-            },
-            {
               "type": "entities",
               "entities": [
                 {
@@ -2360,47 +2342,6 @@
                 ],
                 "exclude": []
               }
-            },
-            {
-              "type": "custom:stack-in-card",
-              "mode": "vertical",
-              "cards": [
-                {
-                  "type": "markdown",
-                  "content": "**БД**"
-                },
-                {
-                  "type": "grid",
-                  "cards": [
-                    {
-                      "type": "custom:mini-graph-card",
-                      "entities": [
-                        "sensor.recorder_db_size"
-                      ],
-                      "hours_to_show": 96,
-                      "points_per_hour": 0.25,
-                      "show": {
-                        "graph": "bar"
-                      },
-                      "animate": true
-                    }
-                  ],
-                  "columns": 1
-                },
-                {
-                  "type": "entities",
-                  "entities": [
-                    {
-                      "entity": "sensor.home_assistant_v2_db_size",
-                      "icon": "mdi:database"
-                    },
-                    {
-                      "entity": "sensor.influxdb_size",
-                      "icon": "mdi:database"
-                    }
-                  ]
-                }
-              ]
             }
           ]
         },
@@ -2465,11 +2406,6 @@
                       "data": "battery_last_replaced",
                       "name": "Battery Life",
                       "modify": "var dt = new Date(x); var m = parseInt(((Date.now()-Date.parse(x)) / 2635200000)); var d = parseInt(((Date.now()-Date.parse(x)) / 86400000) %30); m = (m < 1) ? \"\" + m : m; isFinite(dt) ? m + \" mon \" + d + \" day(s)\" : \"\";\n"
-                    },
-                    {
-                      "data": "voltage",
-                      "name": "Voltage",
-                      "modify": "isNaN(parseInt(x, 10)) ? \"--\" : parseInt(x, 10)/1000"
                     }
                   ]
                 },
