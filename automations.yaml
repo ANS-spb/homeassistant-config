@@ -2673,7 +2673,7 @@
     at: '10:00:00'
     id: on_time
   - trigger: time
-    at: '22:00:00'
+    at: '23:59:00'
     id: off_time
   - trigger: state
     entity_id:
