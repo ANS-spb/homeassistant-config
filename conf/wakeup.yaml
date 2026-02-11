@@ -64,7 +64,7 @@ automation:
   - id: light_wakeup_office
     alias: Световой будильник на работу
     trigger:
-      - platform: time
+      - trigger: time
         at: input_datetime.wakeup_office_time
     condition:
       - condition: state
@@ -94,7 +94,7 @@ automation:
   - id: light_wakeup_office_car
     alias: Световой будильник на работу прицепом
     trigger:
-      - platform: time
+      - trigger: time
         at: input_datetime.wakeup_office_car_time
     condition:
       - condition: state
@@ -124,7 +124,7 @@ automation:
   - id: light_wakeup_homeoffice
     alias: Световой будильник на удалёнку
     trigger:
-      - platform: time
+      - trigger: time
         at: input_datetime.wakeup_homeoffice_time
     condition:
       - condition: state
@@ -154,7 +154,7 @@ automation:
   - id: light_wakeup_weekend
     alias: Световой будильник в выходной
     trigger:
-      - platform: time
+      - trigger: time
         at: input_datetime.wakeup_weekend_time
     condition:
       - condition: state

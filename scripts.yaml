@@ -128,7 +128,7 @@ wakeup_bedroom:
       != ''on'' }}'
   - data:
       brightness_pct: 1
-      kelvin: 2000
+      color_temp_kelvin: 2000
     target:
       entity_id:
       - light.torsherchik
@@ -141,7 +141,7 @@ wakeup_bedroom:
   - data:
       brightness_pct: 100
       transition: 300
-      kelvin: 4000
+      color_temp_kelvin: 4000
     target:
       entity_id:
       - light.torsherchik

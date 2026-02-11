@@ -874,7 +874,6 @@
         наступают!\", \"Это случайно не доставка пиццы?\", \"Кожаный мешок у ворот\"]
         | random }}"
       parse_mode: html
-      timeout: 1000
       inline_keyboard:
       - "\U0001F6AA Открыть дверь:/open_door"
       - ⛔️ Сбросить:/drop_domofon
@@ -892,7 +891,6 @@
         наступают!\", \"Это случайно не доставка пиццы?\", \"Кожаный мешок у ворот\"]
         | random }}"
       parse_mode: html
-      timeout: 1000
       inline_keyboard:
       - '{{"\U0001F6AA"}} Открыть дверь:/open_door'
       - ⛔️ Сбросить:/drop_domofon
@@ -996,7 +994,6 @@
       target: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
-      timeout: 1000
     enabled: true
   mode: restart
 - id: '1645086906100'
@@ -1197,7 +1194,6 @@
       target: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
-      timeout: 1000
       message_tag: msg_to_edit
       inline_keyboard:
       - '{{"\U0001F6AA"}} Открыть дверь:/open_door'
@@ -1913,7 +1909,6 @@
       target: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
-      timeout: 1000
       url: http://127.0.0.1:5000/api/events/{{ trigger.event.data.args[0] }}/clip.mp4
     enabled: true
   mode: parallel
@@ -2405,7 +2400,6 @@
           parse_mode: html
           disable_notification: true
           disable_web_page_preview: true
-          timeout: 500
           inline_keyboard:
           - ✅ Батарея заменена:/battery_replaced {{ trigger.event.data.device_id }},
             ❌ Я ничего не трогал:/do_nothing
