@@ -991,7 +991,7 @@
     data:
       config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
       url: http://127.0.0.1:5000/api/domru_domofon/latest.jpg?bbox=1&motion=1&quality=100
-      target: '{{ trigger.event.data.chat_id }}'
+      chat_id: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
     enabled: true
@@ -1474,7 +1474,7 @@
           }} назад)
 
           '
-        target: '{{ trigger.event.data.chat_id }}'
+        chat_id: '{{ trigger.event.data.chat_id }}'
         parse_mode: markdown
         disable_notification: true
         config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
@@ -2311,13 +2311,15 @@
 - id: '1706767679578'
   alias: Notify - включение света по приходу домой
   description: ANS iPhone BLE
-  trigger:
-  - platform: state
-    entity_id:
-    - device_tracker.iphone_ans_ble
-    from: not_home
-    to: home
-  condition:
+  triggers:
+  - entity_id:
+    - device_tracker.iphone_16_ans
+    from:
+    - not_home
+    to:
+    - home
+    trigger: state
+  conditions:
   - condition: template
     value_template: '{{ this.attributes.last_triggered | default(as_datetime(0), true)
       < today_at() }}'
@@ -2325,14 +2327,13 @@
   - condition: state
     entity_id: binary_sensor.dnevnoe_vremia
     state: 'on'
-  action:
-  - service: telegram_bot.send_message
-    data:
+  actions:
+  - data:
       config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
       parse_mode: markdown
       message: "\U0001F3E0 ANS дома"
-  - service: notify.mobile_app_iphone_ans
-    data:
+    action: telegram_bot.send_message
+  - data:
       title: Включить свет?
       message: "\U0001F3DA️ Добро пожаловать домой! Не желаете ли включить свет?"
       data:
@@ -2343,6 +2344,7 @@
           title: Включить свет
           destructive: false
     enabled: false
+    action: notify.mobile_app_iphone_ans
   mode: single
 - id: '1706769848719'
   alias: Push Notify Lights On
@@ -2714,4 +2716,24 @@
       device_id: d6d11cf60d27420d046abfcb33cec2ed
       entity_id: 50e3ceea9124006d6bfc3e895e173657
       domain: switch
+  mode: single
+- id: '1778072841050'
+  alias: Алиса выключает телевиззор
+  description: ''
+  triggers:
+  - event_type: yandex_intent
+    event_data:
+      text: Выключи телевизор
+    trigger: event
+  conditions:
+  - condition: state
+    entity_id: media_player.tv
+    state:
+    - 'on'
+  actions:
+  - action: media_player.turn_off
+    metadata: {}
+    target:
+      entity_id: media_player.tv
+    data: {}
   mode: single
