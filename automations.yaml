@@ -1191,7 +1191,7 @@
     data:
       config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
       url: http://127.0.0.1:5000/api/events/{{states.input_text.frigate_event_end.state}}/snapshot.jpg?bbox=1&crop=1&timestamp=1
-      target: '{{ trigger.event.data.chat_id }}'
+      chat_id: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
       message_tag: msg_to_edit
@@ -1505,7 +1505,6 @@
           language=''ru'') }} назад) {% else %} Сцинтиллятор отключен. {% endif %}
 
           '
-        target: '{{ trigger.event.data.chat_id }}'
         message_id: last
         chat_id: '{{ trigger.event.data.chat_id }}'
         inline_keyboard:
@@ -1906,7 +1905,7 @@
   - service: telegram_bot.send_video
     data:
       config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      target: '{{ trigger.event.data.chat_id }}'
+      chat_id: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
       url: http://127.0.0.1:5000/api/events/{{ trigger.event.data.args[0] }}/clip.mp4

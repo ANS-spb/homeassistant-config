@@ -67,7 +67,7 @@
                   - ℹ Датчики:/status, 💻 Система:/system
                   - 🦾 Запустить уборку:/vacuum_start
                   - ☢️ Радиация:/radiation, 📸 Фото с домофона:/photo_entrance
-                target: "{{ trigger.event.data.chat_id }}"
+                chat_id: "{{ trigger.event.data.chat_id }}"
         - conditions:
             - condition: template
               value_template: '{{ trigger.event.data.command == "/back" }}'
@@ -79,5 +79,4 @@
                 chat_id: "{{ trigger.event.data.chat_id }}"
                 message: *stmsg
                 inline_keyboard: *mainkeyb
-                target: "{{ trigger.event.data.chat_id }}"
   mode: single
