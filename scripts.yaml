@@ -235,14 +235,12 @@ wled_random_effect:
 dynamic_update_all_light_group:
   alias: Dynamic update_all_light_group
   sequence:
-  - service: group.set
-    data_template:
+  - data_template:
       object_id: dyn_all_lights
       name: Весь свет
       icon: mdi:lamp
-      entities: '{{ states.light | rejectattr(''entity_id'', ''in'', [''light.50ec50dfc9c5_light'',
-        ''light.50ec50e1b80d_light'']) | map(attribute=''entity_id'') | join('','')
-        }}'
+      entities: '{{ states.light | map(attribute=''entity_id'') | join('','') }}'
+    action: group.set
   mode: single
 '1638995744105':
   alias: Эффект ленты
@@ -522,11 +520,3 @@ welcome_home:
     action: cover.close_cover
   mode: single
   icon: mdi:home-import-outline
-test_this:
-  alias: Test this
-  sequence:
-  - service: notify.telegram
-    metadata: {}
-    data:
-      message: '{{ state_attr(this.entity_id, ''current'') }}'
-  mode: single

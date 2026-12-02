@@ -7,11 +7,11 @@
       icon: mdi:sun-clock-outline
       state: >-
         {% set state = states('sensor.time') %}
-        {% if states('binary_sensor.workday_sensor') %}
+        {% if states('binary_sensor.workday') %}
           {% if states('input_select.wakeup_time') == 'Метро' %}
             {% set morning = states('input_datetime.wakeup_office_time') [0:5] %}
           {% elif states('input_select.wakeup_time') == 'Машина' %}
-            {% set morning = states('input_datetime.wakeup_office_car_time_time') [0:5] %}
+            {% set morning = states('input_datetime.wakeup_office_car_time') [0:5] %}
           {% elif states('input_select.wakeup_time') == 'Сидим дома' %}
             {% set morning = states('input_datetime.wakeup_homeoffice_time') [0:5] %}
           {% endif %}

@@ -99,31 +99,11 @@ automation:
       to: "returning"
       not_from: "unavailable"
     action:
-      - service: notify.telegram
+      - action: notify.send_message
+        target:
+          entity_id: notify.telegram_bot_626002856_116325704
         data:
           message: "_Опарыш_ на пути домой."
-
-  - alias: "Vacuum - Оповещение о возвращении пылесоса на базу [notify]"
-    id: vacuum_telegram_returned_info
-    initial_state: true
-    trigger:
-      platform: state
-      entity_id: vacuum.roborock_s6_pure
-      to: "docked"
-      not_from: "unavailable"
-    action:
-      - service: notify.telegram
-        data:
-          message: "_Опарыш_ вернулся на базу (закончил уборку)."
-      - service: camera.snapshot
-        data:
-          filename: /media/vacuum.jpg
-        target:
-          entity_id: camera.roborock_s6_pure_map
-      - service: telegram_bot.send_photo
-        data:
-          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-          file: /media/vacuum.jpg
 
   - alias: "Vacuum - Оповещение о забытом пылесосе [notify]"
     id: vacuum_telegram_lost_info
@@ -135,7 +115,9 @@ automation:
       for:
         minutes: 15
     action:
-      - service: notify.telegram
+      - action: notify.send_message
+        target:
+          entity_id: notify.telegram_bot_626002856_116325704
         data:
           message: "_Опарыш_ потерялся и бездельничает, отправляем на базу."
       - service: vacuum.return_to_base
@@ -151,8 +133,10 @@ automation:
       to: "error"
       not_from: "unavailable"
     action:
-      - service: notify.telegram
-        data_template:
+      - action: notify.send_message
+        target:
+          entity_id: notify.telegram_bot_626002856_116325704
+        data:
           message: |
             Что-то пошло не так. Опарышья ошибка 
             {{ state_attr('vacuum.roborock_s6_pure', 'error') }}

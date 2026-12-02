@@ -1,13 +1,9 @@
-#######################################
-#   Сенсоры рабочих и выходных дней   #
-#######################################
-
 command_line:
   - binary_sensor:
       name: "Workday raw"
       command: >-
-        curl https://n01.isdayoff.ru/{{ now().date().strftime("%Y%m%d") }}
-      command_timeout: 300
+        curl -s -f https://n01.isdayoff.ru/{{ now().date().strftime("%Y%m%d") }}
+      command_timeout: 30
       scan_interval: 3600
       payload_on: '0'
       payload_off: '1'
@@ -15,27 +11,35 @@ command_line:
   - binary_sensor:
       name: "Workday Tomorrow raw"
       command: >-
-        curl https://n01.isdayoff.ru/{{ (now().date() + timedelta(days=1)).strftime("%Y%m%d") }}
-      command_timeout: 300
+        curl -s -f https://n01.isdayoff.ru/{{ (now().date() + timedelta(days=1)).strftime("%Y%m%d") }}
+      command_timeout: 30
       scan_interval: 3600
       payload_on: '0'
       payload_off: '1'
 
 template:
-  - binary_sensor:
+  - trigger:
+      - trigger: state
+        entity_id: binary_sensor.workday_raw
+        to:
+          - "on"
+          - "off"
+    binary_sensor:
       - name: "Workday"
-        state: >
-          {% if states('binary_sensor.workday_raw') in ['unavailable,unknown']  %} 
-          {{ states('sensor.me') }}
-          {% else %}
-          {{ states('binary_sensor.workday_raw') }}
-          {% endif %}
+        unique_id: workday
+        state: "{{ trigger.to_state.state }}"
+        attributes:
+          last_updated_from_api: "{{ now().strftime('%d.%m.%Y %H:%M') }}"
 
-  - binary_sensor:
+  - trigger:
+      - trigger: state
+        entity_id: binary_sensor.workday_tomorrow_raw
+        to:
+          - "on"
+          - "off"
+    binary_sensor:
       - name: "Workday Tomorrow"
-        state: >
-          {% if states('binary_sensor.workday_tomorrow_raw') in ['unavailable,unknown']  %} 
-          {{ states('sensor.me') }}
-          {% else %}
-          {{ states('binary_sensor.workday_tomorrow_raw') }}
-          {% endif %}
+        unique_id: workday_tomorrow
+        state: "{{ trigger.to_state.state }}"
+        attributes:
+          last_updated_from_api: "{{ now().strftime('%d.%m.%Y %H:%M') }}"

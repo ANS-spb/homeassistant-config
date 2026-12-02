@@ -4,15 +4,15 @@ tts:
   - platform: google_translate
     language: ru
 
-http:
-  ssl_certificate: /ssl/fullchain.pem
-  ssl_key: /ssl/privkey.pem
-  ip_ban_enabled: true
-  login_attempts_threshold: 5
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 172.20.0.0/24
-    - 172.30.32.0/23
+#http:
+#  ssl_certificate: /ssl/fullchain.pem
+#  ssl_key: /ssl/privkey.pem
+#  ip_ban_enabled: true
+#  login_attempts_threshold: 5
+#  use_x_forwarded_for: true
+#  trusted_proxies:
+#    - 172.20.0.0/24
+#    - 172.30.32.0/23
 
 group: !include groups.yaml
 automation ui: !include automations.yaml

@@ -254,54 +254,6 @@
       data: {}
       action: script.turn_on
   mode: single
-- id: '1603558751540'
-  alias: Выключить лампу, если стало светло
-  description: ''
-  triggers:
-  - entity_id:
-    - sensor.osveshchionnost_v_spalne_illuminance
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 10
-    above: 35
-    trigger: numeric_state
-  conditions:
-  - condition: or
-    conditions:
-    - condition: device
-      type: is_on
-      device_id: fa3818f9a75a0704698062d67b597aba
-      entity_id: light.torsher_2
-      domain: light
-    - condition: device
-      type: is_on
-      device_id: 27f7e75ef92611eaa6e491c70663ffc5
-      entity_id: light.living_room
-      domain: light
-  - condition: state
-    entity_id: input_boolean.manual_light_off
-    state: 'off'
-  - condition: template
-    value_template: '{{ states(''light.liustra'') != ''on'' }}'
-  actions:
-  - parallel:
-    - type: turn_off
-      device_id: 27f7e75ef92611eaa6e491c70663ffc5
-      entity_id: light.living_room
-      domain: light
-    - type: turn_off
-      device_id: fa3818f9a75a0704698062d67b597aba
-      entity_id: light.torsher_2
-      domain: light
-    - data: {}
-      target:
-        entity_id:
-        - light.wled_table
-        - light.wled
-        - light.wled_2
-      action: light.turn_off
-  mode: single
 - id: '1603735395693'
   alias: Угасание света перед сном
   description: ''
@@ -491,14 +443,14 @@
   mode: single
 - id: '1610522983136'
   alias: Telegram Torrent Completed
-  trigger:
-  - platform: event
-    event_type: transmission_downloaded_torrent
-  action:
-  - service: notify.telegram
-    data:
-      title: Torrent completed!
-      message: '{{trigger.event.data.name}}'
+  triggers:
+  - event_type: transmission_downloaded_torrent
+    trigger: event
+  actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.telegram_bot_626002856_116325704
+    data: {}
   mode: parallel
   max: 10
 - id: '1618471116050'
@@ -520,47 +472,6 @@
       data: {}
       target:
         entity_id: input_boolean.manual_effects_on
-  mode: single
-- id: '1622805950446'
-  alias: Тестовая - контексты
-  description: ''
-  trigger:
-  - platform: state
-    entity_id: light.living_room
-    to: 'on'
-  condition: []
-  action:
-  - choose:
-    - conditions:
-      - condition: template
-        value_template: '{{ trigger.to_state.context.parent_id == none }}'
-      sequence:
-      - service: notify.telegram
-        data:
-          message: 'Лампа включена вручную.
-
-            parent id: {{ trigger.to_state.context.parent_id }}
-
-            user id: {{ trigger.to_state.context.user_id }}
-
-            '
-    - conditions:
-      - condition: template
-        value_template: '{{ trigger.to_state.context.user_id == none }}'
-      sequence:
-      - service: notify.telegram
-        data:
-          message: 'Лампа включена автоматически.
-
-            parent id: {{ trigger.to_state.context.parent_id }}
-
-            user id: {{ trigger.to_state.context.user_id }}
-
-            '
-    default:
-    - service: notify.telegram
-      data:
-        message:
   mode: single
 - id: '1628166260587'
   alias: Контексты (выключение лампы)
@@ -630,36 +541,6 @@
       entity_id: input_boolean.manual_light_off
     data: {}
   mode: restart
-- id: '1635257248536'
-  alias: Включить свет в прихожей по приходу домой
-  description: ''
-  triggers:
-  - entity_id:
-    - device_tracker.ble_tracker_nut
-    from: not_home
-    to: home
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 0
-    trigger: state
-  conditions:
-  - condition: template
-    value_template: '{{ states(''light.prikhozhaia'') != ''on'' }}'
-  - condition: numeric_state
-    entity_id: sensor.osveshchionnost_v_prikhozhei_illuminance
-    below: '5'
-  - condition: state
-    entity_id: binary_sensor.dnevnoe_vremia
-    state: 'on'
-  - condition: template
-    value_template: '{{ as_timestamp(now(), 0) - as_timestamp(this.attributes.last_triggered,
-      0) > 600 }}'
-  actions:
-  - metadata: {}
-    data: {}
-    action: script.welcome_home
-  mode: single
 - id: '1641831168397'
   alias: Включить свет в прихожей кнопкой на двери
   description: ''
@@ -786,191 +667,6 @@
     data: {}
     action: cover.stop_cover
   mode: single
-- id: '1645027916506'
-  alias: Звонок в домофон
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - sensor.zintercom_state
-    from: idle
-    to: ring
-  condition:
-  - condition: template
-    value_template: '{{ as_timestamp(now(), 0) - as_timestamp(this.attributes.last_triggered,
-      0) > 5 }}'
-  action:
-  - variables:
-      action_open: '{{ ''OPEN_'' ~ context.id }}'
-      action_drop: '{{ ''DROP_'' ~ context.id }}'
-  - service: camera.snapshot
-    data:
-      filename: /media/domofon.jpg
-    enabled: true
-    target:
-      entity_id: camera.domru_domofon
-  - parallel:
-    - service: notify.mobile_app_iphone_ans
-      data:
-        title: Домофон
-        message: Нам звонят!
-        data:
-          entity_id: camera.frigate_mjpeg
-          actions:
-          - action: '{{ action_open }}'
-            title: Открыть
-            icon: sfsymbols:lock.open
-            destructive: true
-          - action: '{{ action_drop }}'
-            title: Сгинь
-            icon: sfsymbols:xmark.circle
-      enabled: false
-    - service: notify.mobile_app_iphone_ans
-      data:
-        title: Домофон
-        message: Кто-то звонит в квартиру!
-        data:
-          image: /media/local/domofon.jpg
-          actions:
-          - action: '{{ action_open }}'
-            title: Открыть дверь
-            destructive: true
-          - action: '{{ action_drop }}'
-            title: Сгинь
-          push:
-            interruption-level: time-sensitive
-    - if:
-      - condition: state
-        entity_id: media_player.tv
-        state: 'on'
-      then:
-      - service: notify.tv
-        data:
-          message: Кто-то звонит в домофон!
-    - if:
-      - condition: state
-        entity_id: media_player.lg_webos_tv_tn510sg
-        state: 'on'
-      then:
-      - service: notify.lg_webos_tv_tn510sg
-        data:
-          message: Кто-то звонит в домофон!
-    - if:
-      - condition: state
-        entity_id: light.living_room
-        state: 'on'
-      then:
-      - service: light.turn_on
-        data:
-          effect: WhatsApp
-        target:
-          entity_id: light.living_room
-  - service: telegram_bot.send_photo
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      url: http://127.0.0.1:5000/api/domru_domofon/person/snapshot.jpg?bbox=1&quality=100
-      caption: "\U0001F6A8 {{ [ \"Кто-то звонит в дверь\", \"Кто-то ломится в дверь\",
-        \"Опять припёрлись\", \"Дзинь-дзинь\", \"Тук-тук\", \"Гости на пороге\", \"Живые
-        наступают!\", \"Это случайно не доставка пиццы?\", \"Кожаный мешок у ворот\"]
-        | random }}"
-      parse_mode: html
-      inline_keyboard:
-      - "\U0001F6AA Открыть дверь:/open_door"
-      - ⛔️ Сбросить:/drop_domofon
-      - "\U0001F4F8 Показать:/photo_entrance,  \U0001F575️‍♂️ Детект:/person_entrance"
-      - "\U0001F4F9 Хочу видос:/getevent {{ states('input_text.frigate_event_new')
-        }}"
-      message_tag: msg_to_edit
-    enabled: true
-  - service: telegram_bot.send_photo
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      file: /media/domofon.jpg
-      caption: "\U0001F6A8 {{ [ \"Кто-то звонит в дверь\", \"Кто-то ломится в дверь\",
-        \"Опять припёрлись\", \"Дзинь-дзинь\", \"Тук-тук\", \"Гости на пороге\", \"Живые
-        наступают!\", \"Это случайно не доставка пиццы?\", \"Кожаный мешок у ворот\"]
-        | random }}"
-      parse_mode: html
-      inline_keyboard:
-      - '{{"\U0001F6AA"}} Открыть дверь:/open_door'
-      - ⛔️ Сбросить:/drop_domofon
-      - "\U0001F4F8 Показать:/photo_entrance,  \U0001F575️‍♂️ Детект:/person_entrance"
-      message_tag: msg_to_edit
-    enabled: false
-  - wait_for_trigger:
-    - platform: event
-      event_type: mobile_app_notification_action
-      event_data:
-        action: '{{ action_open }}'
-    - platform: event
-      event_type: mobile_app_notification_action
-      event_data:
-        action: '{{ action_drop }}'
-    continue_on_timeout: false
-    timeout:
-      hours: 0
-      minutes: 3
-      seconds: 0
-      milliseconds: 0
-  - choose:
-    - conditions:
-      - condition: template
-        value_template: '{{ wait.trigger.event.data.action == action_open }}'
-      - condition: template
-        value_template: '{{ states(''sensor.zintercom_state'') != "Idle" }}'
-      sequence:
-      - service: select.select_option
-        data:
-          option: once
-        target:
-          entity_id: select.zintercom_mode
-      - service: script.turn_on
-        data: {}
-        target:
-          entity_id: script.domru_open_door_657617
-        enabled: false
-      - service: logbook.log
-        data:
-          name: Звонок в домофон
-          message: Открытие двери парадной с телефона
-          entity_id: automation.zvonok_v_domofon
-    - conditions:
-      - condition: template
-        value_template: '{{ wait.trigger.event.data.action == action_drop }}'
-      - condition: template
-        value_template: '{{ states(''sensor.zintercom_state'') != "Idle" }}'
-      sequence:
-      - service: select.select_option
-        data:
-          option: drop
-        target:
-          entity_id: select.zintercom_mode
-      - service: logbook.log
-        data:
-          name: Звонок в домофон
-          message: Сброс звонка с телефона
-          entity_id: automation.zvonok_v_domofon
-    default:
-    - parallel:
-      - service: notify.mobile_app_iphone_ans
-        data:
-          message: Просрал полимеры
-          title: Домофон
-      - service: telegram_bot.send_message
-        data:
-          config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-          parse_mode: html
-          disable_notification: true
-          title: Домофон
-          message: Ваша лошадь тихо ходит. Статус домофона {{ states('sensor.zintercom_state')
-            }}. Запрос на действие не выполнен.
-      - service: logbook.log
-        data:
-          name: Звонок в домофон
-          entity_id: automation.zvonok_v_domofon
-          message: Запрос не выполнен - не проходит по условиям. Полимеры просраны.
-            Статус домофона {{ states('sensor.zintercom_state') }}.
-  mode: restart
 - id: '1645086792531'
   alias: Фото с домофона по команде
   description: ''
@@ -994,112 +690,6 @@
       chat_id: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
       disable_notification: true
-    enabled: true
-  mode: restart
-- id: '1645086906100'
-  alias: Открыть или сбросить домофон по команде
-  description: ''
-  trigger:
-  - platform: event
-    event_type: telegram_callback
-    event_data:
-      data: /open_door
-    id: open
-  - platform: event
-    event_type: telegram_callback
-    event_data:
-      data: /drop_domofon
-    id: drop
-  condition: []
-  action:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: open
-      - condition: template
-        value_template: '{{ states(''sensor.zintercom_state'') != "Idle" }}'
-      sequence:
-      - service: select.select_option
-        data:
-          option: open
-        target:
-          entity_id: select.zintercom_mode
-      - service: script.turn_on
-        data: {}
-        target:
-          entity_id: script.domru_open_door_657617
-      - service: logbook.log
-        data:
-          name: Звонок в домофон
-          message: Открытие домофона из Telegram
-          entity_id: automation.zvonok_v_domofon
-    - conditions:
-      - condition: trigger
-        id: drop
-      - condition: template
-        value_template: '{{ states(''sensor.zintercom_state'') != "Idle" }}'
-      sequence:
-      - service: select.select_option
-        data:
-          option: drop
-        target:
-          entity_id: select.zintercom_mode
-      - service: logbook.log
-        data:
-          name: Звонок в домофон
-          message: Сброс звонка из Telegram
-          entity_id: automation.zvonok_v_domofon
-    default:
-    - service: telegram_bot.send_message
-      data:
-        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-        parse_mode: html
-        disable_notification: true
-        message: Звонок в домофон пропущен или неактуален, домофон (уже) не звонит.
-    - service: logbook.log
-      data:
-        name: Звонок в домофон
-        entity_id: automation.zvonok_v_domofon
-        message: Запрос не выполнен - не проходит по условиям. Статус домофона {{
-          states('sensor.zintercom_state') }}, вызванный триггер {{ trigger.id }}.
-  mode: single
-- id: '1645117603050'
-  alias: Звонок в домофон (видео в телеграм)
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - sensor.zintercom_state
-    from: open
-    to: idle
-  - platform: state
-    entity_id:
-    - sensor.zintercom_state
-    from: drop
-    to: idle
-  condition: []
-  action:
-  - wait_for_trigger:
-    - platform: state
-      entity_id:
-      - input_text.frigate_event_new
-      for:
-        hours: 0
-        minutes: 0
-        seconds: 0
-    timeout:
-      hours: 0
-      minutes: 5
-      seconds: 0
-      milliseconds: 0
-  - service: telegram_bot.send_message
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      message: А вот и видосик
-      parse_mode: html
-      inline_keyboard:
-      - "\U0001F4F9 Получить видео :/getevent {{ states('input_text.it_hall_event')
-        }}"
     enabled: true
   mode: restart
 - id: '1645168133405'
@@ -1357,56 +947,6 @@
       title: 'Домофон '
     action: notify.mobile_app_iphone_ans
   mode: restart
-- id: '1648212086564'
-  alias: Radiacode отвалился, перезапуск
-  description: ''
-  trigger:
-  - platform: time_pattern
-    minutes: /1
-  - platform: state
-    entity_id: device_tracker.ble_tracker_radiacode
-    to: home
-    enabled: false
-  condition:
-  - condition: or
-    conditions:
-    - condition: state
-      entity_id: device_tracker.ble_tracker_radiacode
-      state: home
-    - condition: state
-      entity_id: person.ans
-      state: home
-      for:
-        hours: 0
-        minutes: 10
-        seconds: 0
-    enabled: false
-  - condition: template
-    value_template: '{% if states(''sensor.radiacode_dose_rate'') != "unknown" %}
-
-      {{ (as_timestamp(now()) - as_timestamp(states.sensor.radiacode_dose_rate.last_updated))
-      > 10 }}
-
-      {% elif states(''sensor.radiacode_dose_rate'') == "unknown" %}
-
-      true
-
-      {% else %}
-
-      false
-
-      {% endif %}'
-  action:
-  - data: {}
-    action: shell_command.radiacode_kill
-  - delay:
-      hours: 0
-      minutes: 0
-      seconds: 2
-      milliseconds: 0
-  - data: {}
-    action: shell_command.radiacode_start
-  mode: single
 - id: '1648396428257'
   alias: Гейгер - информация по запросу в Telegram
   description: ''
@@ -1588,187 +1128,6 @@
         action: light.turn_off
       enabled: false
   mode: restart
-- id: '1656081690599'
-  alias: Просмотр ТВ закончен
-  description: ''
-  triggers:
-  - device_id: 18b05968f19307356eb4c46ae540cbe3
-    domain: media_player
-    entity_id: media_player.tv
-    type: turned_off
-    trigger: device
-  conditions: []
-  actions:
-  - parallel:
-    - if:
-      - type: is_illuminance
-        condition: device
-        device_id: 1e40bd2be5d00d484d8f8284528b2626
-        entity_id: sensor.osveshchionnost_snaruzhi_illuminance
-        domain: sensor
-        above: 50
-      - condition: state
-        entity_id: binary_sensor.dnevnoe_vremia
-        state: 'on'
-      - condition: numeric_state
-        entity_id: cover.shtora
-        attribute: current_position
-        below: 50
-      then:
-      - device_id: 00113b2b18e9fc886e10987ed5635044
-        domain: cover
-        entity_id: cover.shtora
-        type: set_position
-        position: 100
-      else: []
-    - if:
-      - type: is_illuminance
-        condition: device
-        device_id: 1e40bd2be5d00d484d8f8284528b2626
-        entity_id: sensor.osveshchionnost_snaruzhi_illuminance
-        domain: sensor
-        below: 50
-      - condition: state
-        entity_id: binary_sensor.dnevnoe_vremia
-        state: 'on'
-      - condition: device
-        type: is_off
-        device_id: fa3818f9a75a0704698062d67b597aba
-        entity_id: light.torsher_2
-        domain: light
-      then:
-      - data: {}
-        action: script.1599944056170
-      else: []
-    - if:
-      - type: is_illuminance
-        condition: device
-        device_id: 1e40bd2be5d00d484d8f8284528b2626
-        entity_id: sensor.osveshchionnost_snaruzhi_illuminance
-        domain: sensor
-        below: 50
-      - condition: state
-        entity_id: binary_sensor.dnevnoe_vremia
-        state: 'off'
-      - condition: device
-        type: is_off
-        device_id: fa3818f9a75a0704698062d67b597aba
-        entity_id: light.torsher_2
-        domain: light
-      then:
-      - data: {}
-        action: script.light_tosleep
-      else: []
-    - wait_for_trigger:
-      - device_id: 00113b2b18e9fc886e10987ed5635044
-        domain: cover
-        entity_id: cover.shtora
-        type: opened
-        trigger: device
-      continue_on_timeout: true
-      timeout:
-        hours: 0
-        minutes: 1
-        seconds: 0
-        milliseconds: 0
-    - data: {}
-      target:
-        entity_id: input_boolean.manual_light_off
-      action: input_boolean.turn_off
-  mode: restart
-- id: '1659508235142'
-  alias: Что-то отвалилось, послать SMS
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - binary_sensor.google
-    - binary_sensor.yandex
-    - binary_sensor.gateway
-    not_from:
-    - unknown
-    - unavailable
-    to:
-    - 'on'
-    - 'off'
-    for:
-      hours: 0
-      minutes: 2
-      seconds: 0
-  condition: []
-  action:
-  - service: notify.sms
-    data:
-      target: '{{states(''sensor.ans_phone_number'')}}'
-      message: 'Network Status: {{ states[trigger.entity_id.split(".")[0]][trigger.entity_id.split(".")[1]].name
-        }} is {{ trigger.to_state.state }}
-
-        '
-  mode: parallel
-- id: '1659509811099'
-  alias: SMS ping reply
-  description: ''
-  trigger:
-  - platform: event
-    event_type: sms.incoming_sms
-  condition:
-  - condition: template
-    value_template: '{{ trigger.event.data.phone == states(''input_text.ans_phone_number'')
-      }}'
-  - condition: template
-    value_template: '{{ trigger.event.data.text.strip().lower() in [''ping'', ''check'']
-      }}'
-  action:
-  - service: notify.sms_ans
-    data:
-      message: I am alive and {{ states('binary_sensor.internet') }}line. IP {{ states('sensor.d7160cc8a60d_sn_mynetname_net')
-        }}
-  mode: queued
-- id: '1659513453981'
-  alias: SMS status reply
-  description: ''
-  trigger:
-  - platform: event
-    event_type: sms.incoming_sms
-  condition:
-  - condition: template
-    value_template: '{{ trigger.event.data.phone == states(''input_text.ans_phone_number'')
-      }}'
-  - condition: template
-    value_template: '{{ trigger.event.data.text.strip().lower() in [''status''] }}'
-  action:
-  - service: notify.sms_ans
-    data:
-      message: '{% if is_state("binary_sensor.okno_v_komnate_contact", "off") and
-        is_state("binary_sensor.okno_na_kukhne_contact", "off") %} All windows are
-        closed. {% else %}{{ states.binary_sensor| selectattr(''entity_id'', ''in'',  [''binary_sensor.okno_v_komnate_contact'',''binary_sensor.okno_v_komnate_contact''])
-        | selectattr("state", "eq", "on")  | map(attribute  = "name") | join(", ")
-        }} {% endif %} {%if states.light | rejectattr(''entity_id'', ''in'',  [''light.50ec50dfc9c5_light'',''light.50ec50e1b80d_light''])
-        | selectattr(''entity_id'') | selectattr(''state'',''eq'',''on'') | map(attribute=''entity_id'')
-        | list | count == 0 %} All lights are off. {% else %} {{ states.light | rejectattr(''entity_id'',
-        ''in'',  [''light.50ec50dfc9c5_light'',''light.50ec50e1b80d_light'']) | selectattr(''entity_id'')
-        | selectattr(''state'',''eq'',''on'') | map(attribute=''entity_id'') | list
-        | count }} light(s) are on. {% endif %}
-
-        '
-  mode: queued
-- id: '1659513881526'
-  alias: SMS spam to Telegram
-  description: ''
-  trigger:
-  - platform: event
-    event_type: sms.incoming_sms
-  condition:
-  - condition: template
-    value_template: '{{ trigger.event.data.phone != states(''input_text.ans_phone_number'')
-      }}'
-  action:
-  - service: notify.telegram
-    data:
-      Title: SMS message received
-      message: "{{ trigger.event.data.phone }} прислал мессагу: \n{{ trigger.event.data.text
-        }}"
-  mode: queued
 - id: '1661706414333'
   alias: Выключить ленты вместе с торшером
   description: ''
@@ -1825,35 +1184,35 @@
 - id: '1669994969392'
   alias: Выключить подсветку с пульта Hue
   description: ''
-  trigger:
+  triggers:
   - device_id: ea28b7c45cdbd3c8d68374d447b6b3ac
     domain: hue
-    platform: device
-    type: initial_press
+    type: short_release
     subtype: 4
     unique_id: eab0a07c-82b1-4542-8b4d-0301a5422ed6
-  condition: []
-  action:
-  - service: light.turn_off
-    data: {}
+    trigger: device
+  conditions: []
+  actions:
+  - data: {}
     target:
       entity_id: light.podsvetka_zony
+    action: light.turn_off
   mode: single
 - id: '1670007505784'
   alias: Выключить подсветку модулем Hue
   description: ''
-  trigger:
+  triggers:
   - device_id: 6bb4c94dc86ca8eef652fab4187836f7
     domain: hue
-    platform: device
     type: short_release
     subtype: 1
     unique_id: f3ddc7e5-426f-4ee7-8cbf-d53bc04e05fd
-  condition:
+    trigger: device
+  conditions:
   - condition: state
     entity_id: light.podsvetka_zony
     state: 'on'
-  action:
+  actions:
   - delay:
       hours: 0
       minutes: 0
@@ -1864,54 +1223,11 @@
     entity_id: light.kukhnia_hue
     state: 'off'
     enabled: true
-  - service: light.turn_off
-    data: {}
+  - data: {}
     target:
       entity_id: light.podsvetka_zony
+    action: light.turn_off
   mode: restart
-- id: '1670503170601'
-  alias: Звонок в домофон (выдача видео по кнопке)
-  description: ''
-  trigger:
-  - platform: event
-    event_type: telegram_callback
-    event_data:
-      command: /getevent
-  condition: []
-  action:
-  - service: shell_command.check_clip
-    data_template:
-      id: '{{ trigger.event.data.args[0] }}'
-  - if:
-    - condition: state
-      entity_id: binary_sensor.clip
-      state: 'off'
-    then:
-    - service: telegram_bot.send_message
-      data:
-        config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-        chat_id: '{{ trigger.event.data.chat_id }}'
-        message: Видео готовится, подождите...
-    - wait_template: '{{ states(''input_text.frigate_event_end'') == trigger.event.data.args[0]
-        }}'
-      continue_on_timeout: true
-      timeout: 00:02:00
-  - service: telegram_bot.answer_callback_query
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      callback_query_id: '{{ trigger.event.data.id }}'
-      message: Загружаю видео
-      show_alert: false
-  - service: telegram_bot.send_video
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      chat_id: '{{ trigger.event.data.chat_id }}'
-      parse_mode: html
-      disable_notification: true
-      url: http://127.0.0.1:5000/api/events/{{ trigger.event.data.args[0] }}/clip.mp4
-    enabled: true
-  mode: parallel
-  max: 10
 - id: '1670684594574'
   alias: Frigate event end
   description: ''
@@ -1947,66 +1263,45 @@
 - id: '1673035732739'
   alias: Алиса пылесосит
   description: ''
-  trigger:
-  - platform: event
-    event_type: yandex_intent
+  triggers:
+  - event_type: yandex_intent
     event_data:
       text: Пропылесось в комнате
-    id: '16'
-  - platform: event
-    event_type: yandex_intent
+    id: room
+    trigger: event
+  - event_type: yandex_intent
     event_data:
       text: Пропылесось в коридоре
-    id: '17'
-  - platform: event
-    event_type: yandex_intent
+    id: hall1
+    trigger: event
+  - event_type: yandex_intent
     event_data:
       text: Пропылесось на кухне
-    id: '18'
-  - platform: event
-    event_type: yandex_intent
+    id: kitchen
+    trigger: event
+  - event_type: yandex_intent
     event_data:
       text: Пропылесось в прихожей
-    id: '17'
-  - platform: event
-    event_type: yandex_intent
-    event_data:
-      text: Пропылесось под столом
-    id: room_table
-  - platform: event
-    event_type: yandex_intent
-    event_data:
-      text: Пропылесось ковёр в комнате
-    id: room_rug
-  - platform: event
-    event_type: yandex_intent
-    event_data:
-      text: Пропылесось под столом на кухне
-    id: kitchen_table
-  - platform: event
-    event_type: yandex_intent
-    event_data:
-      text: Пропылесось в квартире
-    id: all_home
-  condition: []
-  action:
+    id: hall2
+    trigger: event
+  conditions: []
+  actions:
   - if:
     - condition: trigger
       id:
-      - '17'
-      - '18'
-      - room_table
-      - room_rug
-      - kitchen_table
+      - room
+      - kitchen
+      - hall1
+      - hall2
     - condition: state
       entity_id: cover.shtora
       state: closed
     then:
-    - service: cover.set_cover_position
-      data:
+    - data:
         position: 50
       target:
         entity_id: cover.shtora
+      action: cover.set_cover_position
   - delay:
       hours: 0
       minutes: 0
@@ -2015,97 +1310,45 @@
   - choose:
     - conditions:
       - condition: trigger
-        id: '16'
+        id: room
       sequence:
       - if:
         - condition: state
           entity_id: cover.shtora
           state: closed
         then:
-        - service: cover.open_cover
-          data: {}
+        - data: {}
           target:
             entity_id: cover.shtora
-      - service: roborock.vacuum_clean_segment
-        data:
-          segments:
-          - 16
+          action: cover.open_cover
+      - action: vacuum.clean_area
         target:
-          entity_id: vacuum.roborock_s6_pure
+          device_id: 3d6b67d5bacf40b0ff02295b3e59047d
+        data:
+          cleaning_area_id:
+          - 7afe05776058491497dcb5119d4dafab
     - conditions:
       - condition: trigger
-        id: '17'
+        id:
+        - hall1
+        - hall2
       sequence:
-      - service: roborock.vacuum_clean_segment
-        data:
-          segments:
-          - 17
-          - 17
+      - action: vacuum.clean_area
         target:
-          entity_id: vacuum.roborock_s6_pure
+          device_id: 3d6b67d5bacf40b0ff02295b3e59047d
+        data:
+          cleaning_area_id:
+          - prikhozhaia
     - conditions:
       - condition: trigger
-        id: '18'
+        id: kitchen
       sequence:
-      - service: roborock.vacuum_clean_segment
+      - action: vacuum.clean_area
+        target:
+          device_id: 3d6b67d5bacf40b0ff02295b3e59047d
         data:
-          segments:
-          - 18
-        target:
-          entity_id: vacuum.roborock_s6_pure
-    - conditions:
-      - condition: trigger
-        id: room_table
-      sequence:
-      - service: roborock.vacuum_clean_zone
-        data:
-          repeats: 2
-          zone:
-          - - 27631
-            - 20055
-            - 28657
-            - 21820
-        target:
-          entity_id: vacuum.roborock_s6_pure
-    - conditions:
-      - condition: trigger
-        id: room_rug
-      sequence:
-      - service: roborock.vacuum_clean_zone
-        data:
-          zone:
-          - - 25872
-            - 21878
-            - 28184
-            - 23301
-          repeats: 2
-        target:
-          entity_id: vacuum.roborock_s6_pure
-    - conditions:
-      - condition: trigger
-        id: kitchen_table
-      sequence:
-      - service: roborock.vacuum_clean_zone
-        data:
-          zone:
-          - - 23708
-            - 23914
-            - 24946
-            - 25809
-          repeats: 2
-        target:
-          entity_id: vacuum.roborock_s6_pure
-    - conditions:
-      - condition: trigger
-        id: all_home
-      sequence:
-      - service: vacuum.start
-        data: {}
-        target:
-          entity_id: vacuum.roborock_s6_pure
-        enabled: false
-      - service: script.vacuum_start
-        data: {}
+          cleaning_area_id:
+          - c0bca93b21394710beef33202a69bcf9
   mode: single
 - id: '1673036058333'
   alias: Алиса включает свет в комнате
@@ -2243,56 +1486,6 @@
     target:
       entity_id: switch.rozetka
   mode: single
-- id: '1701895167970'
-  alias: Notify if Frigate is not working
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - sensor.frigate_status
-    - camera.domru_domofon
-    from:
-    to: unavailable
-    for:
-      hours: 0
-      minutes: 2
-      seconds: 0
-  - platform: state
-    entity_id:
-    - sensor.frigate_status
-    - camera.domru_domofon
-    from:
-    to: unknown
-    for:
-      hours: 0
-      minutes: 2
-      seconds: 0
-  - platform: numeric_state
-    entity_id:
-    - sensor.domru_domofon_camera_fps
-    below: 1
-    for:
-      hours: 0
-      minutes: 2
-      seconds: 0
-  - platform: state
-    entity_id:
-    - binary_sensor.domru_addon
-    from:
-    to: 'off'
-    for:
-      hours: 0
-      minutes: 5
-      seconds: 0
-  condition: []
-  action:
-  - service: telegram_bot.send_message
-    data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      message: ⚠️ Проверь Frigate! {{ trigger.entity_id }}
-      title: ⚒️ Системное уведомление
-      parse_mode: html
-  mode: single
 - id: '1702614000258'
   alias: Запуск рассвета вручную
   description: ''
@@ -2306,44 +1499,6 @@
   action:
   - service: script.wakeup_bedroom
     data: {}
-  mode: single
-- id: '1706767679578'
-  alias: Notify - включение света по приходу домой
-  description: ANS iPhone BLE
-  triggers:
-  - entity_id:
-    - device_tracker.iphone_16_ans
-    from:
-    - not_home
-    to:
-    - home
-    trigger: state
-  conditions:
-  - condition: template
-    value_template: '{{ this.attributes.last_triggered | default(as_datetime(0), true)
-      < today_at() }}'
-    enabled: false
-  - condition: state
-    entity_id: binary_sensor.dnevnoe_vremia
-    state: 'on'
-  actions:
-  - data:
-      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      parse_mode: markdown
-      message: "\U0001F3E0 ANS дома"
-    action: telegram_bot.send_message
-  - data:
-      title: Включить свет?
-      message: "\U0001F3DA️ Добро пожаловать домой! Не желаете ли включить свет?"
-      data:
-        push:
-          interruption-level: time-sensitive
-        actions:
-        - action: LIGHTSON
-          title: Включить свет
-          destructive: false
-    enabled: false
-    action: notify.mobile_app_iphone_ans
   mode: single
 - id: '1706769848719'
   alias: Push Notify Lights On
@@ -2535,22 +1690,6 @@
     input:
       certificate_input: sensor.cert_expiry_timestamp_d7160cc8a60d_sn_mynetname_net_8123
       notify_device: 58f9cf55e5a2b8fc6fac9e5055cf3d21
-- id: '1739182062512'
-  alias: Убираемся в прихожей ежедневно вечером
-  description: ''
-  triggers:
-  - trigger: time
-    at: '21:00:00'
-  conditions: []
-  actions:
-  - data:
-      segments:
-      - 17
-      - 17
-    target:
-      entity_id: vacuum.roborock_s6_pure
-    action: roborock.vacuum_clean_segment
-  mode: single
 - id: '1752818461621'
   alias: Алиса включает режимы будильника
   description: ''
@@ -2736,3 +1875,29 @@
       entity_id: media_player.tv
     data: {}
   mode: single
+- id: '1791527494055'
+  alias: Vacuum - Оповещение о возвращении пылесоса на базу [notify]
+  description: ''
+  triggers:
+  - entity_id: vacuum.roborock_s6_pure
+    to: docked
+    not_from: unavailable
+    trigger: state
+  conditions: []
+  actions:
+  - data:
+      message: _Опарыш_ вернулся на базу (закончил уборку).
+    action: notify.send_message
+    target:
+      entity_id: notify.telegram_bot_626002856_116325704
+  - action: image.snapshot
+    target:
+      entity_id: image.komnata_roborock_s6_pure_map_0
+    data:
+      filename: /media/vacuum.jpg
+  - data:
+      config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
+      file: /media/vacuum.jpg
+    action: telegram_bot.send_photo
+  mode: single
+  initial_state: true
