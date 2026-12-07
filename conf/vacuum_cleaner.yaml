@@ -139,7 +139,6 @@ automation:
         data:
           message: |
             Что-то пошло не так. Опарышья ошибка 
-            {{ state_attr('vacuum.roborock_s6_pure', 'error') }}
 
   - alias: "Vacuum - Ежедневная уборка по будням [утро]"
     id: vacuum_automation_workday_cleaning
@@ -201,10 +200,7 @@ script:
               {{ state_attr('cover.shtora', 'current_position') == 100}}
             continue_on_timeout: false
             timeout: "00:00:30"
-      - service: vacuum.set_fan_speed
-        data:
+      - action: vacuum.start
+        target:
           entity_id: vacuum.roborock_s6_pure
-          fan_speed: Turbo
-      - service: vacuum.start
-        data:
-          entity_id: vacuum.roborock_s6_pure
+        data: {}
