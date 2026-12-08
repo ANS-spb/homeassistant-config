@@ -27,7 +27,6 @@
         transition: 5
       target:
         entity_id:
-        - light.living_room
         - light.torsherchik
       action: light.turn_on
     - data:
@@ -192,17 +191,13 @@ power_off_all:
   alias: Выключить всё
   sequence:
   - parallel:
-    - service: light.turn_off
-      data:
+    - data:
         entity_id: all
-    - service: button.press
-      data: {}
+      action: light.turn_off
+    - data: {}
       target:
         entity_id: button.azur_off
-    - service: switch.turn_off
-      data: {}
-      target:
-        entity_id: switch.power_off_sockets
+      action: button.press
   mode: single
   icon: mdi:power
 wled_random_effect:
@@ -370,52 +365,51 @@ push_for_closing_curtain:
 '1644819849093':
   alias: Выключить всё (плавно)
   sequence:
-  - service: adaptive_lighting.set_manual_control
-    data:
+  - data:
       manual_control: true
       entity_id: switch.adaptive_lighting_room
     enabled: false
-  - service: light.turn_off
-    data: {}
+    action: adaptive_lighting.set_manual_control
+  - data: {}
     target:
       entity_id: light.torsherchik
     enabled: false
+    action: light.turn_off
   - parallel:
-    - service: light.turn_off
-      data: {}
+    - data: {}
       target:
         entity_id:
         - light.wled_2
         - light.wled
-    - service: light.turn_off
-      data:
+      action: light.turn_off
+    - data:
         transition: 3
       target:
         entity_id:
         - light.kukhnia_hue
         - light.torsher_2
         - light.liustra
-        - light.living_room
         - light.torsherchik
+      action: light.turn_off
   - delay:
       hours: 0
       minutes: 0
       seconds: 3
       milliseconds: 0
   - parallel:
-    - service: light.turn_off
-      data: {}
+    - data: {}
       target:
         entity_id: all
-    - service: button.press
-      data: {}
+      action: light.turn_off
+    - data: {}
       target:
         entity_id: button.azur_off
-    - service: switch.turn_off
-      data: {}
+      action: button.press
+    - data: {}
       target:
         entity_id:
         - switch.rozetka
+      action: switch.turn_off
   mode: single
   icon: mdi:power
 wled_static_effect:
@@ -496,8 +490,6 @@ welcome_home:
         value_template: '{{ states(''light.torsher_2'') != ''on'' }}'
       - condition: template
         value_template: '{{ states(''light.liustra'') != ''on'' }}'
-      - condition: template
-        value_template: '{{ states(''light.living_room'') != ''on'' }}'
       - condition: numeric_state
         entity_id: sensor.osveshchionnost_v_spalne_illuminance
         below: 7

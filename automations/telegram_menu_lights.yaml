@@ -38,8 +38,7 @@
                     {% if is_state("light.kukhnia_hue", "off") %}{{"🔴"}}{% else %}{{"🟢"}}{%endif %} Кухня:/kitchen_toggle'
                   - '{% if is_state("light.torsher_2", "off") %}{{"🔴"}}{%else %}{{"🟢"}}{% endif %} Торшер:/torsher_toggle,
                     {% if is_state("light.torsherchik", "off") %}{{"🔴"}}{%else %}{{"🟢"}}{% endif %} Настольная:/torsherchik_toggle'
-                  - '{% if is_state("light.living_room", "off") %}{{"🔴"}}{%else %}{{"🟢"}}{% endif %} Лампа:/living_toggle,
-                    {% if is_state("light.liustra", "off") %}{{"🔴"}}{% else %}{{"🟢"}}{%endif %} Люстра:/liustra_toggle'
+                  - '{% if is_state("light.liustra", "off") %}{{"🔴"}}{% else %}{{"🟢"}}{%endif %} Люстра:/liustra_toggle'
                   - 🛑 Выключить ВСË:/lightoff
                   - 🔙 Назад:/back
         - conditions:
@@ -139,28 +138,6 @@
             - service: light.toggle
               target:
                 entity_id: light.torsherchik
-            - delay:
-                milliseconds: 500
-            - service: telegram_bot.edit_message
-              data:
-                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-                message_id: "{{ trigger.event.data.message.message_id }}"
-                chat_id: "{{ trigger.event.data.chat_id }}"
-                callback_query_id: "{{ trigger.event.data.id }}"
-                message: *msg
-                inline_keyboard: *keyb
-        - conditions:
-            - condition: template
-              value_template: '{{ trigger.event.data.command == "/living_toggle" }}'
-          sequence:
-            - service: telegram_bot.answer_callback_query
-              data:
-                config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-                callback_query_id: "{{ trigger.event.data.id }}"
-                message: '{% if is_state("light.living_room", "off")%}{{"Включаю лампу в спальне."}}{%else %}{{"Выключаю лампу в спальне."}}{% endif %}'
-            - service: light.toggle
-              target:
-                entity_id: light.living_room
             - delay:
                 milliseconds: 500
             - service: telegram_bot.edit_message

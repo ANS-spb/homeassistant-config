@@ -35,8 +35,6 @@ python_script:
   requirements:
     - matplotlib
     - scipy
-    
-#yeelight: !include yeelight.yaml
 
 logger:
   default: info

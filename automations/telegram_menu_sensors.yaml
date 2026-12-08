@@ -35,13 +35,9 @@
           *Влажность на кухне* {{states('sensor.ble_humidity_datchik_na_kukhne')|round(0)}}%
           *Влажность на лоджии* {{states('sensor.lodzhiia_humidity')|round(0)}}%
           *Влажность на улице* {{states('sensor.ulitsa_humidity')|round(0)}}%
-
-          *Уровень CO2* {{states('sensor.co2_sensor_air_monitor_lite')|round(0)}}% ppm
           
-          {% if is_state("binary_sensor.okno_v_komnate_contact", "off")%}
-          Окно в спальне закрыто. {% else %} *Окно в спальне открыто!* {% endif %}
-          {% if is_state("binary_sensor.okno_na_kukhne_contact", "off")%}
-          Окно на кухне закрыто. {% else %}*Окно на кухне открыто!* {% endif %}
+          Окно в спальне {% if is_state("binary_sensor.okno_v_komnate_contact", "off")%}закрыто {% else %}*открыто!* {% endif %}
+          Окно на кухне {% if is_state("binary_sensor.okno_na_kukhne_contact", "off")%}закрыто {% else %}*открыто!* {% endif %}
           {%if states.light | selectattr('entity_id') |
           selectattr('state','eq','on') | map(attribute='entity_id') | list | count == 0 %}
           *Свет* везде выключен.

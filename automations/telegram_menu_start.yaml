@@ -28,10 +28,11 @@
                 message: &stmsg |
                   {{ [ "Что желаете, Повелитель?", "Что я могу для Вас сделать?", "Внимаю!", "Хорошего дня" ] | random }}
 
-                  {% if is_state("sun.sun", "above_horizon") -%} Солнце уже встало. 
-                  {%- else -%} Солнце встанет в {{ as_timestamp(state_attr("sun.sun", "next_rising")) | timestamp_custom('%H:%M') }}. {%- endif %}
-                  Сейчас за бортом {{ state_attr('weather.yandex_weather','yandex_condition') | lower }}.
-                  Температура {{state_attr('weather.yandex_weather','temperature') | int(0) }}°C, ощущается {% if state_attr('weather.yandex_weather','temperature') | int(0) == state_attr('weather.yandex_weather','feels_like') | int(0) %}так же. {% else %}как {{state_attr('weather.yandex_weather','feels_like') | int(0) }}°C.{% endif %} Влажность {{state_attr('weather.yandex_weather','humidity')}} %.
+                  {% if is_state("sun.sun", "above_horizon") -%} Солнце уже встало
+                  {%- else -%} Солнце встанет в {{ as_timestamp(state_attr("sun.sun", "next_rising")) | timestamp_custom('%H:%M') }} {%- endif %}
+                  Сейчас за окном {{ state_translated('sensor.yandex_weather_condition_yandex') | lower }}
+                  Температура {{state_attr('weather.yandex_weather','temperature') | int(0) }}°C, ощущается {% if state_attr('weather.yandex_weather','temperature') | int(0) == state_attr('weather.yandex_weather','feels_like') | int(0) %}так же. {% else %}как {{state_attr('weather.yandex_weather','feels_like') | int(0) }}°C.{% endif %} 
+                  Влажность {{state_attr('weather.home_assistant','humidity')}} %
                   Скорость ветра {{ state_attr('weather.yandex_weather','wind_speed') | int(0) }} м/с.
                   {%if states.light | selectattr('entity_id') |
                   selectattr('state','eq','on') | map(attribute='entity_id') | list | count == 0 %}Свет везде выключен.
@@ -45,7 +46,7 @@
                   {%- elif now().weekday() in (5,) %} воскресенье 
                   {%- elif now().weekday() in (6,) %} понедельник 
                   {%- endif -%},
-                  {%- if is_state('binary_sensor.workday_tomorrow','on') and is_state('input_boolean.wakeup_disabled','off') %} рабочий день, {{ states('input_select.wakeup_time') | lower }}, 
+                  {%- if is_state('binary_sensor.workday_tomorrow','on') and is_state('input_boolean.wakeup_disabled','off') %} рабочий день, 
                   {%- else %} выходной день,
                   {%- endif %} будильник
                   {%- if is_state('input_boolean.wakeup_enabled','on') %} 
