@@ -420,22 +420,6 @@
               | join(\", \") }}\n"
       default: []
   mode: single
-- id: '1610518233060'
-  alias: Telegram Torrent add command
-  trigger:
-  - platform: event
-    event_type: telegram_command
-    event_data:
-      command: /add_torrent
-  action:
-  - service: transmission.add_torrent
-    data_template:
-      name: Transmission
-      torrent: '{{ trigger.event.data.args  | regex_replace(find="^..", replace="",
-        ignorecase=False) | regex_replace(find="..$", replace="", ignorecase=False)
-        }}'
-  initial_state: true
-  mode: single
 - id: '1610522983136'
   alias: Telegram Torrent Completed
   triggers:
