@@ -8,7 +8,7 @@ shell_command:
   radiacode_start: 'ssh -o StrictHostKeyChecking=no -i /config/.ssh/id_rsa ans@192.168.1.252 python3 /home/ans/homeassistant.py --connection bluetooth --bluetooth-mac 52:43:06:50:01:54 --interval 5  > /dev/null &'
   radiacode_usb_start: 'ssh -o StrictHostKeyChecking=no -i /config/.ssh/id_rsa ans@192.168.1.252 python3 /home/ans/homeassistant.py --connection usb --interval 5 > /dev/null &'
   nut_battery_parse: 'ssh -o StrictHostKeyChecking=no -i /config/.ssh/id_rsa ans@192.168.1.252 /usr/share/hassio/homeassistant/nutbattery.sh'
-
+  
 template:
 
   - trigger:
@@ -53,41 +53,3 @@ template:
     binary_sensor:
       - name: "Radiacode connected"
         state: "{{ trigger.json.connected }}"
-
-sensor:
-
-  - platform: statistics
-    name: geiger_dr_mean_value
-    unique_id: geiger_dr_mean_value
-    entity_id: sensor.geiger_dose_rate
-    sampling_size: 1500
-    state_characteristic: mean
-    max_age:
-      hours: 24
-
-  - platform: statistics
-    name: geiger_cr_mean_value
-    unique_id: geiger_cr_mean_value
-    entity_id: sensor.geiger_counter_radioactive_events_per_minute
-    sampling_size: 1500
-    state_characteristic: mean
-    max_age:
-      hours: 24
-
-#   - platform: statistics
-#     name: radiacode_dr_mean_value
-#     unique_id: radiacode_dr_mean_value
-#     entity_id: sensor.radiacode_dose_rate
-#     sampling_size: 100000
-#     state_characteristic: mean
-#     max_age:
-#       hours: 24
-
-#   - platform: statistics
-#     name: radiacode_cr_mean_value
-#     unique_id: radiacode_cr_mean_value
-#     entity_id: sensor.radiacode_count_rate
-#     sampling_size: 100000
-#     state_characteristic: mean
-#     max_age:
-#       hours: 24

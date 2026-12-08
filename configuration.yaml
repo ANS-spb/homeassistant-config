@@ -20,7 +20,6 @@ automation manual: !include_dir_merge_list automations/
 script: !include scripts.yaml
 scene: !include scenes.yaml
 sensor: !include_dir_merge_list sensors
-#binary_sensor: !include_dir_merge_list binary-sensors
 template: !include_dir_merge_list template
 
 homeassistant:
@@ -31,37 +30,19 @@ homeassistant:
     - /share/smartctl
 
 morph_numbers:
-#start_time:
 powercalc:
 python_script:
-#battery_notes:
-
-yeelight: !include yeelight.yaml
+  requirements:
+    - matplotlib
+    - scipy
+    
+#yeelight: !include yeelight.yaml
 
 logger:
   default: info
   #logs:
     #homeassistant.components.zha: debug
     #zigpy: debug
-
-#influxdb:
-#  host: localhost
-#  port: 8086
-#  database: homeassistant
-#  username: homeassistant
-#  password: homeassistant
-#  max_retries: 3
-#  default_measurement: state
-#  tags_attributes:
-#    - device_class
-#  include:
-#    entities: !include influxdb-whitelist.yaml
-#    entity_globs:
-#      - sensor.*_humidity
-#      - sensor.*_temperature
-#      - sensor.*_illuminance_lux
-#      - sensor.*radiacode*
-#      - sensor.*_pressure
 
 input_boolean:
   manual_light_off:

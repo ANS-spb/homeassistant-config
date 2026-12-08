@@ -13,7 +13,7 @@
       device_id: 22bd525be586a27295c49d2e7d4e1fb3
       entity_id: switch.rozetka
       domain: switch
-    enabled: false
+    enabled: true
   - parallel:
     - data:
         transition: 5

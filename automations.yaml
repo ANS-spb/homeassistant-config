@@ -670,27 +670,28 @@
 - id: '1645086792531'
   alias: Фото с домофона по команде
   description: ''
-  trigger:
-  - platform: event
-    event_type: telegram_command
+  triggers:
+  - event_type: telegram_command
     event_data:
       command: /photo_entrance
     id: command
-  - platform: event
-    event_type: telegram_callback
+    trigger: event
+  - event_type: telegram_callback
     event_data:
       data: /photo_entrance
     id: callback
-  condition: []
-  action:
-  - service: telegram_bot.send_photo
-    data:
+    trigger: event
+  conditions: []
+  actions:
+  - data:
       config_entry_id: 01JZJ9CJK1Z5ME12BSTNP0A8KV
-      url: http://127.0.0.1:5000/api/domru_domofon/latest.jpg?bbox=1&motion=1&quality=100
+      url: http://192.168.1.252:1984/api/frame.jpeg?src=domru_domofon
       chat_id: '{{ trigger.event.data.chat_id }}'
       parse_mode: html
-      disable_notification: true
+      entity_id:
+      - notify.telegram_bot_626002856_116325704
     enabled: true
+    action: telegram_bot.send_photo
   mode: restart
 - id: '1645168133405'
   alias: Звонок в дверь
@@ -950,57 +951,36 @@
 - id: '1648396428257'
   alias: Гейгер - информация по запросу в Telegram
   description: ''
-  trigger:
-  - platform: event
-    event_type: telegram_command
+  triggers:
+  - event_type: telegram_command
     event_data:
       command: /radiation
     id: command
-  - platform: event
-    event_type: telegram_callback
+    trigger: event
+  - event_type: telegram_callback
     event_data:
       data: /radiation
     id: callback
-  condition: []
-  action:
+    trigger: event
+  conditions: []
+  actions:
   - if:
     - condition: trigger
       id: command
     then:
-    - action: graph_image.create_graph_image
-      target:
-        entity_id:
-        - sensor.geiger_dose_rate
-        - sensor.radiacode_dose_rate
+    - action: python_script.exec
+      metadata: {}
       data:
-        in_folderfile: /config/www/graph-radiation.png
-        in_time_start: 1
-        in_time_end: 0
-        in_size_ticks: 10
-        in_linewidth: 1
-        in_linesmooth: 1
-        in_lineinterp: linear_interp
-        in_rate_ticks: false
-        in_style: Solarize_Light2
-    - delay:
-        hours: 0
-        minutes: 0
-        seconds: 2
-        milliseconds: 0
+        file: make_graph.py
     - data:
-        file: /config/www/graph-radiation.png
+        file: /config/www/doserate_graph.png
         caption: '☢️ *Радиационный мониторинг*
 
 
-          {% from ''relative_time_plus.jinja'' import relative_time_plus %} Стационарный
+          {% from ''relative_time_plus.jinja'' import relative_time_plus %}Стационарный
           радиометр: *{{ states(''sensor.geiger_dose_rate'') }} {{
 
-          state_attr(''sensor.geiger_dose_rate'', ''unit_of_measurement'') }}* при
-          среднем {{
-
-          states(''sensor.geiger_dr_mean_value'') }} {{
-
-          state_attr(''sensor.geiger_dr_mean_value'', ''unit_of_measurement'') }}.
+          state_attr(''sensor.geiger_dose_rate'', ''unit_of_measurement'') }}*
 
           ({{relative_time_plus(states.sensor.geiger_dose_rate.last_updated, language=''ru'')
           }} назад)
@@ -1008,12 +988,18 @@
 
           Сцинтиллятор: *{{ states(''sensor.radiacode_dose_rate'') }} {{
 
-          state_attr(''sensor.radiacode_dose_rate'', ''unit_of_measurement'') }}*.
+          state_attr(''sensor.radiacode_dose_rate'', ''unit_of_measurement'') }}*
 
           ({{relative_time_plus(states.sensor.radiacode_dose_rate.last_updated, language=''ru'')
           }} назад)
 
-          '
+
+          Дельта: *{{ states(''sensor.dose_delta'') }} {{
+
+          state_attr(''sensor.radiacode_dose_rate'', ''unit_of_measurement'') }}*
+
+          ({{relative_time_plus(states.sensor.dose_delta.last_updated, language=''ru'')
+          }} назад)'
         chat_id: '{{ trigger.event.data.chat_id }}'
         parse_mode: markdown
         disable_notification: true
@@ -1026,25 +1012,29 @@
     then:
     - data:
         title: ☢️ *Радиационный мониторинг*
-        message: '{% from ''relative_time_plus.jinja'' import relative_time_plus %}
-          Стационарный радиометр: *{{ states(''sensor.geiger_dose_rate'') }} {{
+        message: '{% from ''relative_time_plus.jinja'' import relative_time_plus %}Стационарный
+          радиометр: *{{ states(''sensor.geiger_dose_rate'') }} {{
 
-          state_attr(''sensor.geiger_dose_rate'', ''unit_of_measurement'') }}* при
-          среднем {{
-
-          states(''sensor.geiger_dr_mean_value'') }} {{
-
-          state_attr(''sensor.geiger_dr_mean_value'', ''unit_of_measurement'') }}.
+          state_attr(''sensor.geiger_dose_rate'', ''unit_of_measurement'') }}*
 
           ({{relative_time_plus(states.sensor.geiger_dose_rate.last_updated, language=''ru'')
           }} назад)
 
-          {% if (as_timestamp(now()) - as_timestamp(states.sensor.radiacode_dose_rate.last_updated))
-          < 60 %} Сцинтиллятор: *{{ states(''sensor.radiacode_dose_rate'') }} {{ state_attr(''sensor.radiacode_dose_rate'',
-          ''unit_of_measurement'') }}*. ({{relative_time_plus(states.sensor.radiacode_dose_rate.last_updated,
-          language=''ru'') }} назад) {% else %} Сцинтиллятор отключен. {% endif %}
 
-          '
+          Сцинтиллятор: *{{ states(''sensor.radiacode_dose_rate'') }} {{
+
+          state_attr(''sensor.radiacode_dose_rate'', ''unit_of_measurement'') }}*
+
+          ({{relative_time_plus(states.sensor.radiacode_dose_rate.last_updated, language=''ru'')
+          }} назад)
+
+
+          Дельта: *{{ states(''sensor.dose_delta'') }} {{
+
+          state_attr(''sensor.radiacode_dose_rate'', ''unit_of_measurement'') }}*
+
+          ({{relative_time_plus(states.sensor.dose_delta.last_updated, language=''ru'')
+          }} назад)'
         message_id: last
         chat_id: '{{ trigger.event.data.chat_id }}'
         inline_keyboard:
@@ -1470,9 +1460,8 @@
 - id: '1692651777821'
   alias: Выключить розетку ленты при выключении торшера
   description: ''
-  trigger:
-  - platform: state
-    entity_id:
+  triggers:
+  - entity_id:
     - light.torsher_2
     from: 'on'
     to: 'off'
@@ -1480,11 +1469,12 @@
       hours: 0
       minutes: 0
       seconds: 10
-  action:
-  - service: switch.turn_off
-    data: {}
+    trigger: state
+  actions:
+  - data: {}
     target:
       entity_id: switch.rozetka
+    action: switch.turn_off
   mode: single
 - id: '1702614000258'
   alias: Запуск рассвета вручную
