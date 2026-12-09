@@ -1798,3 +1798,89 @@
     action: telegram_bot.send_photo
   mode: single
   initial_state: true
+- id: '1796798822687'
+  alias: Световой будильник - авто переключение
+  description: ''
+  triggers:
+  - trigger: time
+    at: '22:00:00'
+    weekday:
+    - mon
+    - wed
+    - thu
+    - sun
+    id: удаленка
+  - trigger: time
+    at: '22:00:00'
+    weekday:
+    - tue
+    id: офис
+  conditions:
+  - condition: switch.is_on
+    target:
+      entity_id: input_boolean.wakeup_enabled
+    options:
+      behavior: any
+      for: 00:00:00
+  actions:
+  - if:
+    - condition: trigger
+      id:
+      - удаленка
+    then:
+    - action: input_select.select_option
+      metadata: {}
+      data:
+        option: Сидим дома
+      target:
+        entity_id: input_select.wakeup_time
+    - action: telegram_bot.send_message
+      metadata: {}
+      data:
+        entity_id:
+        - notify.telegram_bot_626002856_116325704
+        message: 'Будильник автоматически
+
+          {%- if is_state(''input_boolean.wakeup_disabled'',''off'') %} установлен
+          на               {%- if is_state(''input_select.wakeup_time'',''Метро'')
+          %} {{ state_attr(''input_datetime.wakeup_office_time'', ''timestamp'') |
+          timestamp_custom(''%H:%M'', false) }}               {%- elif is_state(''input_select.wakeup_time'',''Машина'')
+          %} {{ state_attr(''input_datetime.wakeup_office_car_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}               {%- elif is_state(''input_select.wakeup_time'',''Сидим
+          дома'') %} {{ state_attr(''input_datetime.wakeup_homeoffice_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}               {%- endif -%}             {%-
+          elif is_state(''input_boolean.wakeup_weekend'',''on'') and is_state(''input_boolean.wakeup_disabled'',''on'')
+          %} установлен на {{ state_attr(''input_datetime.wakeup_weekend_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}             {%- endif -%}'
+        disable_notification: true
+  - if:
+    - condition: trigger
+      id:
+      - офис
+    then:
+    - action: input_select.select_option
+      metadata: {}
+      data:
+        option: Метро
+      target:
+        entity_id: input_select.wakeup_time
+    - action: telegram_bot.send_message
+      metadata: {}
+      data:
+        entity_id:
+        - notify.telegram_bot_626002856_116325704
+        message: 'Будильник автоматически
+
+          {%- if is_state(''input_boolean.wakeup_disabled'',''off'') %} установлен
+          на               {%- if is_state(''input_select.wakeup_time'',''Метро'')
+          %} {{ state_attr(''input_datetime.wakeup_office_time'', ''timestamp'') |
+          timestamp_custom(''%H:%M'', false) }}               {%- elif is_state(''input_select.wakeup_time'',''Машина'')
+          %} {{ state_attr(''input_datetime.wakeup_office_car_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}               {%- elif is_state(''input_select.wakeup_time'',''Сидим
+          дома'') %} {{ state_attr(''input_datetime.wakeup_homeoffice_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}               {%- endif -%}             {%-
+          elif is_state(''input_boolean.wakeup_weekend'',''on'') and is_state(''input_boolean.wakeup_disabled'',''on'')
+          %} установлен на {{ state_attr(''input_datetime.wakeup_weekend_time'', ''timestamp'')
+          | timestamp_custom(''%H:%M'', false) }}             {%- endif -%}'
+        disable_notification: true
+  mode: single
